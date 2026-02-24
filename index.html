@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plexaris AI Automation Assessment</title>
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           COLOR VARIABLES (From Request)
+           ========================================= */
+        :root {
+            /* Background Colors */
+            --color-bg-primary: #0a0f1a;
+            --color-bg-secondary: #0d1424;
+            --color-bg-tertiary: #111b2e;
+
+            /* Gradient Colors - Teal/Cyan spectrum */
+            --color-teal-dark: #1a5a6e;
+            --color-teal: #22838f;
+            --color-teal-light: #2dd4bf;
+            --color-cyan: #38bdf8;
+            --color-cyan-light: #7dd3fc;
+
+            /* Blue spectrum */
+            --color-navy: #1e3a5f;
+            --color-blue: #2563eb;
+            --color-blue-light: #3b82f6;
+
+            /* Accent Colors */
+            --color-silver: #cbd5e1;
+            --color-silver-light: #e2e8f0;
+            --color-white: #ffffff;
+
+            /* Text Colors */
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, var(--color-teal) 0%, var(--color-cyan) 100%);
+            --gradient-secondary: linear-gradient(135deg, var(--color-navy) 0%, var(--color-teal-dark) 100%);
+            --gradient-glow: linear-gradient(135deg, rgba(34, 131, 143, 0.3) 0%, rgba(56, 189, 248, 0.3) 100%);
+            --gradient-text: linear-gradient(135deg, var(--color-teal-light) 0%, var(--color-cyan) 50%, var(--color-silver-light) 100%);
+
+            /* Glass Effect */
+            --glass-bg: rgba(13, 20, 36, 0.75);
+            --glass-border: rgba(45, 212, 191, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+
+            /* Typography */
+            --font-primary: 'Rajdhani', sans-serif;
+            --font-secondary: 'Exo 2', sans-serif;
+
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-base: 0.3s ease;
+            --transition-slow: 0.5s ease;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+        }
+
+        /* =========================================
+           RESET & BASE STYLES
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-secondary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background Mesh */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(34, 131, 143, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            animation: bgPulse 10s ease-in-out infinite alternate;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes bgPulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* =========================================
+           MAIN CARD COMPONENT
+           ========================================= */
+        .quiz-container {
+            width: 100%;
+            max-width: 550px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--glass-shadow);
+            padding: var(--space-2xl);
+            margin: var(--space-md);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-top-left-radius: var(--radius-xl);
+            border-top-right-radius: var(--radius-xl);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient-primary);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 0 10px var(--color-teal);
+        }
+
+        /* =========================================
+           HEADER & LOGO
+           ========================================= */
+        .header {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: var(--space-md);
+        }
+
+        .brand-logo {
+            max-width: 200px;
+            height: auto;
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            border: 1px solid rgba(45, 212, 191, 0.1);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            min-height: 20px;
+        }
+
+        /* =========================================
+           QUIZ STEPS
+           ========================================= */
+        .step {
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .step.active {
+            opacity: 1;
+            pointer-events: all;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(0);
+        }
+
+        .step.fade-out {
+            opacity: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .question-title {
+            font-family: var(--font-primary);
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: var(--space-lg);
+            text-align: center;
+            color: var(--color-white);
+            line-height: 1.3;
+        }
+
+        /* Option Buttons */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: var(--space-lg);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-family: var(--font-secondary);
+            font-size: 1rem;
+            text-align: left;
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover {
+            background: rgba(45, 212, 191, 0.1);
+            border-color: var(--color-teal-light);
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Input Form */
+        .input-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: var(--space-lg);
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--color-white);
+            font-family: var(--font-secondary);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition-base);
+        }
+
+        .input-field:focus {
+            border-color: var(--color-cyan);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Custom "Other" Input Container (Shared style) */
+        #otherRoleContainer, #otherPainContainer {
+            animation: slideDown 0.3s ease forwards;
+            margin-top: var(--space-md);
+            background: rgba(0,0,0,0.2);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: var(--space-sm);
+            display: none;
+            background: rgba(239, 68, 68, 0.1);
+            padding: var(--space-sm);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Primary Action Button */
+        .action-btn {
+            width: 100%;
+            padding: var(--space-lg);
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--color-bg-primary);
+            font-family: var(--font-primary);
+            font-weight: 700;
+            font-size: 1.125rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: var(--transition-base);
+            box-shadow: 0 4px 15px rgba(45, 212, 191, 0.3);
+            margin-top: var(--space-md);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Results Area */
+        .result-card {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--glass-border);
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gradient-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+            border: 3px solid var(--color-teal);
+            box-shadow: 0 0 20px rgba(34, 131, 143, 0.4);
+        }
+
+        .score-number {
+            font-family: var(--font-primary);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-white);
+        }
+
+        .recommendation-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-teal-light);
+            margin-bottom: var(--space-sm);
+        }
+
+        .recommendation-text {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .upsell-box {
+            background: linear-gradient(180deg, rgba(34, 131, 143, 0.1) 0%, rgba(0,0,0,0) 100%);
+            border: 1px solid rgba(45, 212, 191, 0.2);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
+        }
+
+        .upsell-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+            color: var(--color-cyan);
+            font-family: var(--font-primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0,0,0,0.1);
+            border-top: 3px solid var(--color-bg-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 480px) {
+            .brand-logo { max-width: 150px; }
+            .quiz-container { padding: var(--space-lg); }
+            .question-title { font-size: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Header -->
+        <div class="header" id="quizHeader">
+            <!-- LOGO -->
+            <img
+                src="logo.png"
+                alt="Plexaris Logo"
+                class="brand-logo"
+            >
+            <p class="subtitle" id="stepSubtitle">Start your assessment</p>
+        </div>
+
+        <!-- Step 1: Welcome -->
+        <div class="step active" id="step-1">
+            <h2 class="question-title">Discover Your AI Automation Potential</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: var(--space-xl);">
+                Answer 3 quick questions to analyze your current workflow efficiency and see how Plexaris can save you 20+ hours a week.
+            </p>
+            <button class="action-btn" onclick="nextStep()">Start Assessment</button>
+        </div>
+
+        <!-- Step 2: Question 1 -->
+        <div class="step" id="step-2">
+            <h2 class="question-title">What best describes your role?</h2>
+            <div class="options-grid">
+                <button class="option-btn" onclick="handleAnswer('role', 'Business Owner', this)">
+                    Business Owner <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('role', 'Sales', this)">
+                    Sales <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('role', 'Marketing', this)">
+                    Marketing <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('role', 'Developer / Engineer', this)">
+                    Developer / Engineer <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('role', 'Operations', this)">
+                    Operations <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('role', 'Other', this)">
+                    Other <span style="color:var(--text-muted)">→</span>
+                </button>
+            </div>
+
+            <!-- Hidden Input for "Other" role -->
+            <div id="otherRoleContainer" class="hidden">
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: var(--space-sm);">Please specify your role:</p>
+                <input type="text" id="customRoleInput" class="input-field" placeholder="e.g. HR Manager, Consultant...">
+                <button class="action-btn" onclick="confirmOtherRole()">Continue</button>
+                <div id="otherError" class="error-msg">Please enter a role.</div>
+            </div>
+        </div>
+
+        <!-- Step 3: Question 2 -->
+        <div class="step" id="step-3">
+            <h2 class="question-title">How much time do you spend on repetitive tasks daily?</h2>
+            <div class="options-grid">
+                <button class="option-btn" onclick="handleAnswer('time', '0-1 Hours', this)">
+                    None, I'm fully automated <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('time', '1-2 Hours', this)">
+                    1-2 Hours <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('time', '3-5 Hours', this)">
+                    3-5 Hours <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('time', '5+ Hours', this)">
+                    5+ Hours / Too Many <span style="color:var(--text-muted)">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 4: Question 3 (Updated Options) -->
+        <div class="step" id="step-4">
+            <h2 class="question-title">What is your biggest workflow bottleneck?</h2>
+            <div class="options-grid">
+                <button class="option-btn" onclick="handleAnswer('pain', 'Data Entry', this)">
+                    Manual Data Entry <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('pain', 'Communication', this)">
+                    Customer Follow-ups <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('pain', 'Reporting', this)">
+                    Reporting & Analytics <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('pain', 'Scaling', this)">
+                    Scaling Operations <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('pain', 'Product Development / R&D', this)">
+                    Product Development / R&D <span style="color:var(--text-muted)">→</span>
+                </button>
+                <button class="option-btn" onclick="handleAnswer('pain', 'Others', this)">
+                    Others <span style="color:var(--text-muted)">→</span>
+                </button>
+            </div>
+
+            <!-- Hidden Input for "Other" pain -->
+            <div id="otherPainContainer" class="hidden">
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: var(--space-sm);">Please specify your bottleneck:</p>
+                <input type="text" id="customPainInput" class="input-field" placeholder="e.g. Compliance, Quality Control...">
+                <button class="action-btn" onclick="confirmOtherPain()">Continue</button>
+                <div id="otherPainError" class="error-msg">Please enter a bottleneck.</div>
+            </div>
+        </div>
+
+        <!-- Step 5: Email Capture -->
+        <div class="step" id="step-5">
+            <h2 class="question-title">Where should we send your custom report?</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: var(--space-lg);">
+                Enter your email to instantly reveal your AI Automation Score.
+            </p>
+
+            <div class="input-group">
+                <input type="email" id="emailInput" class="input-field" placeholder="name@company.com">
+                <div id="emailError" class="error-msg">Please enter a valid email address.</div>
+            </div>
+
+            <button class="action-btn" id="submitBtn" onclick="submitEmail()">
+                See My Results
+            </button>
+        </div>
+
+        <!-- Step 6: Results & Upsell -->
+        <div class="step" id="step-6">
+            <div class="result-card">
+                <div class="score-circle">
+                    <span class="score-number" id="scoreValue">0</span>
+                </div>
+                <h3 class="recommendation-title" id="resultTitle">Calculating...</h3>
+                <p class="recommendation-text" id="resultText">
+                    Please wait while we analyze your inputs...
+                </p>
+            </div>
+
+            <div class="upsell-box">
+                <div class="upsell-header">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                    Recommended Solution
+                </div>
+                <p style="font-size: 0.9rem; color: var(--color-silver-light); margin-bottom: var(--space-md);">
+                    Based on your profile, <strong>Plexaris Automation Suite</strong> can eliminate 80% of your manual workload immediately.
+                </p>
+                <a href="https://proxyfoods.ai/" class="action-btn">
+                    Unlock Full Access Now
+                </a>
+            </div>
+
+            <button onclick="location.reload()" style="background:none; border:none; color: var(--text-muted); margin-top: var(--space-xl); cursor: pointer; text-decoration: underline; font-size: 0.875rem;">
+                Retake Assessment
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /*
+           ================================================================
+           CONFIGURATION
+           ================================================================
+        */
+        const FORMSPREE_ID = "mgovgerv";
+
+        // State
+        let currentStep = 1;
+        const totalQuestions = 3;
+        const answers = {
+            role: '',
+            time: '',
+            pain: '',
+            email: ''
+        };
+
+        // DOM Elements
+        const progressBar = document.getElementById('progressBar');
+        const stepSubtitle = document.getElementById('stepSubtitle');
+
+        /**
+         * Logic: Move to Next Step
+         */
+        function nextStep() {
+            const currentElement = document.getElementById('step-' + currentStep);
+            const nextStepNum = currentStep + 1;
+
+            if (nextStepNum > 6) return;
+
+            // Animate Out Current
+            currentElement.classList.remove('active');
+            currentElement.classList.add('fade-out');
+
+            setTimeout(function() {
+                currentElement.classList.remove('fade-out');
+                currentStep = nextStepNum;
+                const nextElement = document.getElementById('step-' + currentStep);
+                nextElement.classList.add('active');
+
+                updateHeader();
+                updateProgress();
+
+                if(currentStep === 5) {
+                    document.getElementById('emailInput').focus();
+                }
+
+            }, 300);
+        }
+
+        function updateHeader() {
+            if (currentStep === 1) {
+                stepSubtitle.innerText = "Start your assessment";
+            } else if (currentStep === 5) {
+                stepSubtitle.innerText = "Final step";
+            } else if (currentStep === 6) {
+                stepSubtitle.classList.add('hidden');
+            } else {
+                stepSubtitle.classList.remove('hidden');
+                stepSubtitle.innerText = 'Question ' + (currentStep - 1) + ' of ' + totalQuestions;
+            }
+        }
+
+        function updateProgress() {
+            var percentage = 0;
+            if(currentStep === 1) percentage = 10;
+            else if(currentStep <= 5) percentage = ((currentStep - 1) / 5) * 100;
+            else percentage = 100;
+
+            progressBar.style.width = percentage + '%';
+        }
+
+        /**
+         * Handle Answer Click
+         */
+        function handleAnswer(category, value, btnElement) {
+            btnElement.style.borderColor = 'var(--color-cyan)';
+            btnElement.style.background = 'rgba(45, 212, 191, 0.2)';
+
+            // Specific Logic for "Other" Role
+            if (category === 'role' && value === 'Other') {
+                var container = document.getElementById('otherRoleContainer');
+                container.classList.remove('hidden');
+                container.querySelector('#customRoleInput').focus();
+                return;
+            }
+
+            // Specific Logic for "Other" Pain
+            if (category === 'pain' && value === 'Others') {
+                var container = document.getElementById('otherPainContainer');
+                container.classList.remove('hidden');
+                container.querySelector('#customPainInput').focus();
+                return;
+            }
+
+            answers[category] = value;
+            nextStep();
+        }
+
+        /**
+         * Handle "Other" Role Confirmation
+         */
+        function confirmOtherRole() {
+            var input = document.getElementById('customRoleInput');
+            var error = document.getElementById('otherError');
+            var val = input.value.trim();
+
+            if (val) {
+                answers.role = val;
+                error.style.display = 'none';
+                nextStep();
+            } else {
+                error.style.display = 'block';
+                input.style.borderColor = '#ef4444';
+            }
+        }
+
+        /**
+         * Handle "Other" Pain Confirmation
+         */
+        function confirmOtherPain() {
+            var input = document.getElementById('customPainInput');
+            var error = document.getElementById('otherPainError');
+            var val = input.value.trim();
+
+            if (val) {
+                answers.pain = val;
+                error.style.display = 'none';
+                nextStep();
+            } else {
+                error.style.display = 'block';
+                input.style.borderColor = '#ef4444';
+            }
+        }
+
+        /**
+         * Set button loading state with spinner (safe DOM manipulation)
+         */
+        function setButtonLoading(btn, text) {
+            btn.textContent = '';
+            var spinner = document.createElement('span');
+            spinner.className = 'spinner';
+            btn.appendChild(spinner);
+            btn.appendChild(document.createTextNode(' ' + text));
+        }
+
+        /**
+         * Handle Email Submission
+         */
+        async function submitEmail() {
+            var emailInput = document.getElementById('emailInput');
+            var emailError = document.getElementById('emailError');
+            var submitBtn = document.getElementById('submitBtn');
+            var email = emailInput.value.trim();
+
+            // 1. Validate Email
+            var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailRegex.test(email)) {
+                emailError.style.display = 'block';
+                emailError.innerText = "Please enter a valid email address.";
+                emailInput.style.borderColor = '#ef4444';
+                return;
+            }
+
+            // Clear Errors
+            emailError.style.display = 'none';
+            emailInput.style.borderColor = 'var(--glass-border)';
+            answers.email = email;
+
+            // 2. Loading State
+            submitBtn.disabled = true;
+            setButtonLoading(submitBtn, 'Sending...');
+
+            // 3. Calculate Score
+            var score = 65;
+            if (answers.time === '5+ Hours' || answers.time === '3-5 Hours') score += 20;
+            else if (answers.time === '1-2 Hours') score += 10;
+            if (answers.pain === 'Data Entry' || answers.pain === 'Scaling') score += 10;
+            if (score > 99) score = 99;
+            if (score < 50) score = 50;
+
+            // 4. Prepare Data using FormData for better Formspree compatibility
+            var formData = new FormData();
+            formData.append('email', answers.email);
+            formData.append('_subject', 'New Plexaris Lead - ' + answers.role);
+            formData.append('role', answers.role);
+            formData.append('time_spent', answers.time);
+            formData.append('bottleneck', answers.pain);
+            formData.append('automation_score', score);
+            formData.append('message', 'Role: ' + answers.role + '\nTime on Tasks: ' + answers.time + '\nBottleneck: ' + answers.pain + '\nScore: ' + score + '/100');
+
+            // 5. Send Data via Fetch (Formspree)
+            try {
+                var response = await fetch('https://formspree.io/f/mgovgerv', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                var result = await response.json();
+                console.log('Formspree response:', result);
+
+                // Check if Formspree returns OK
+                if (response.ok) {
+                    // Success: Show Results
+                    setButtonLoading(submitBtn, 'Analyzing...');
+                    setTimeout(function() {
+                        nextStep();
+                        calculateAndShowResults(score);
+                    }, 1200);
+                } else {
+                    // Server Error
+                    console.error('Formspree error:', result);
+                    throw new Error(result.error || 'Server returned ' + response.status);
+                }
+
+            } catch (error) {
+                console.error("Submission error:", error);
+
+                // Failure: Alert User and Re-enable Button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'See My Results';
+                emailError.style.display = 'block';
+                emailError.innerText = "Submission failed: " + error.message;
+            }
+        }
+
+        function calculateAndShowResults(finalScore) {
+            // Animate Score Counter
+            var scoreEl = document.getElementById('scoreValue');
+            var count = 0;
+            var interval = setInterval(function() {
+                if (count >= finalScore) {
+                    clearInterval(interval);
+                } else {
+                    count++;
+                    scoreEl.innerText = count;
+                }
+            }, 20);
+
+            // Set Dynamic Text
+            var titleEl = document.getElementById('resultTitle');
+            var textEl = document.getElementById('resultText');
+
+            if (finalScore >= 85) {
+                titleEl.innerText = "Massive Automation Potential";
+                textEl.innerText = 'As a ' + answers.role + ', you are losing too much time on ' + answers.pain.toLowerCase() + '. Plexaris AI is immediate fix.';
+            } else if (finalScore >= 70) {
+                titleEl.innerText = "High Readiness for AI";
+                textEl.innerText = 'Your workflow in ' + answers.pain.toLowerCase() + ' has clear bottlenecks. Plexaris can streamline this immediately.';
+            } else {
+                titleEl.innerText = "Optimization Opportunity";
+                textEl.innerText = 'You have a foundation, but scaling ' + answers.pain.toLowerCase() + ' requires our AI agents.';
+            }
+        }
+    </script>
+</body>
+</html>
